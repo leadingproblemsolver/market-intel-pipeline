@@ -1,0 +1,55 @@
+project:
+  name: market-intelligence-pipeline
+  mission: >-
+    Convert fragmented public market evidence into a normalized, traceable,
+    searchable corpus while preserving every source URL.
+  v1_closed_loop: keyword -> API ingestion -> normalization -> SQLite -> export
+  governing_rule: APIs first; portable file exports are mandatory fallbacks.
+
+integration_policy:
+  preferred_order:
+    - direct_official_api
+    - managed_api
+    - standards_based_export
+    - scraping_only_when_permitted_and_required
+  source_adapters:
+    initial:
+      - apify_actor_api
+      - reddit_api_praw
+    later:
+      - github_issues_api
+      - hacker_news_api
+      - product_review_provider
+  export_contracts:
+    - json
+    - jsonl
+    - csv
+  required_traceability:
+    - original_url
+    - source_id
+    - retrieval_timestamp
+    - search_query
+    - raw_metadata
+
+sprints:
+  - id: BRAAT-01
+    name: Evidence acquisition loop
+    output: API adapters, normalized schema, SQLite persistence, exports
+  - id: BRAAT-02
+    name: Source-contract hardening
+    output: fixture corpus, contract tests, retries, pagination, deduplication
+  - id: BRAAT-03
+    name: Structured enrichment
+    output: Pydantic insight schema plus provider adapter and evaluation set
+  - id: BRAAT-04
+    name: Retrieval and filtering
+    output: keyword search, source/type/date filters, evidence-linked answers
+  - id: BRAAT-05
+    name: Operator interface
+    output: Streamlit UI over proven pipeline; no business logic in UI
+  - id: BRAAT-06
+    name: External integrations
+    output: Supabase adapter, scheduled jobs, webhooks/API endpoints
+  - id: BRAAT-07
+    name: Portfolio proof
+    output: deployed demo, architecture narrative, tests, debugging log, README

@@ -1,0 +1,8 @@
+services:
+  mip:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./exports:/exports
+    command: ["doctor"]

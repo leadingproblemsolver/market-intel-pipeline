@@ -1,0 +1,73 @@
+braat:
+  id: BRAAT-01
+  name: Evidence acquisition loop
+  status: implemented_scaffold
+
+  belief:
+    claim: >-
+      A source-independent evidence contract is the smallest foundation that
+      allows Reddit, Apify, and future APIs to be swapped without rewriting the pipeline.
+    falsifier: >-
+      Adding a second source requires changes to storage, exports, or normalized models.
+
+  result:
+    user_input:
+      query: "AI tutoring"
+      source: fixture|apify|reddit
+      limit: 100
+    required_output:
+      - normalized records in SQLite
+      - original URLs retained
+      - JSON export
+      - JSONL export
+      - CSV export
+
+  actions:
+    - id: A1
+      objective: define RawEvidence and EvidenceItem contracts
+      proof: Pydantic validation rejects blank evidence and invalid URLs
+    - id: A2
+      objective: implement source adapter protocol
+      proof: fixture, Apify, and Reddit adapters share search(query, limit)
+    - id: A3
+      objective: persist idempotently
+      proof: repeated fixture ingestion leaves exactly two rows
+    - id: A4
+      objective: make data portable
+      proof: exported records preserve URL and metadata
+    - id: A5
+      objective: validate the complete offline loop
+      command: pytest
+      proof: all tests pass
+
+  adversity:
+    likely_failures:
+      - actor-specific Apify input fields differ
+      - API credentials absent or rejected
+      - source payload has no usable URL or text
+      - duplicate posts appear across searches
+    fallback:
+      - use fixture source to validate internal pipeline
+      - adapt only src/mip/sources/apify.py for selected Actor
+      - reject malformed records before persistence
+      - rely on deterministic evidence IDs and unique URL/type index
+
+  transfer:
+    engineering_signal:
+      implementation:
+        - provider adapters
+        - typed normalization
+        - CLI and persistence
+      ownership:
+        - explain why raw source payloads cannot enter storage directly
+      debugging:
+        - capture failing API payloads as sanitized fixtures
+      system_understanding:
+        - trace query through adapter, model, repository, and exporter
+      testing:
+        - offline contract and idempotency tests
+    stop_condition: >-
+      Fixture loop passes locally and one live provider returns at least
+      20 valid, deduplicated records with working source URLs.
+    prohibited_next_step: >-
+      Do not begin LLM enrichment or Streamlit until the stop condition passes.
